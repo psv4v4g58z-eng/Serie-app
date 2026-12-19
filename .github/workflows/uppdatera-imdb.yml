@@ -1,0 +1,142 @@
+# Serie-app: hämtar färsk IMDb-data varje dag och sparar den som
+# catalog.txt i repot. Sidan (index.html) läser catalog.txt automatiskt,
+# så ingen ny index.html behöver laddas upp för att datan ska bli färsk.
+# Filen ska ligga som .github/workflows/uppdatera-imdb.yml i repot.
+name: Uppdatera IMDb-data
+
+on:
+  schedule:
+    # Varje dag 05:17 UTC (06:17 svensk vintertid, 07:17 sommartid)
+    - cron: "17 5 * * *"
+  workflow_dispatch: # kan också köras manuellt under fliken Actions
+
+permissions:
+  contents: write
+
+concurrency:
+  group: uppdatera-imdb
+  cancel-in-progress: false
+
+jobs:
+  uppdatera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bygg catalog.txt från IMDb:s dataset
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import gzip
+          import os
+          import sys
+          import time
+          import urllib.request
+
+          # Genreordningen måste matcha GENRES i index.html.
+          GENRES = ["Documentary", "News", "Drama", "Comedy", "Family", "Music",
+                    "Talk-Show", "Western", "Action", "Crime", "Horror", "Mystery",
+                    "Game-Show", "Romance", "Thriller", "Adventure", "History",
+                    "Reality-TV", "Sci-Fi", "Fantasy", "Animation", "War", "Musical",
+                    "Biography", "Sport", "Short"]
+          GENRE_INDEX = {g: i for i, g in enumerate(GENRES)}
+
+
+          def open_gz(url):
+              req = urllib.request.Request(
+                  url, headers={"User-Agent": "serie-app-uppdatering"})
+              resp = urllib.request.urlopen(req, timeout=120)
+              return resp, gzip.GzipFile(fileobj=resp)
+
+
+          def build():
+              # 1) Betyg: behåll bara titlar med betyg över 7,0.
+              ratings = {}
+              resp, gz = open_gz("https://datasets.imdbws.com/title.ratings.tsv.gz")
+              run_date = resp.headers.get("x-amz-meta-run-date") or ""
+              gz.readline()  # rubrikrad
+              for line in gz:
+                  parts = line.decode("utf-8").rstrip("\n").split("\t")
+                  if len(parts) != 3:
+                      continue
+                  rating = float(parts[1])
+                  if rating > 7.0:
+                      ratings[parts[0]] = (round(rating * 10), int(parts[2]))
+              print("Titlar med betyg över 7,0:", len(ratings))
+
+              # 2) Titlar: strömma den stora filen och behåll TV-serier och
+              #    miniserier utan vuxenmaterial.
+              rows = []
+              resp, gz = open_gz("https://datasets.imdbws.com/title.basics.tsv.gz")
+              if not run_date:
+                  run_date = resp.headers.get("x-amz-meta-run-date") or ""
+              gz.readline()  # rubrikrad
+              for raw in gz:
+                  parts = raw.decode("utf-8").rstrip("\n").split("\t")
+                  if len(parts) != 9:
+                      continue
+                  (tconst, ttype, primary, original, is_adult,
+                   start, end, runtime, genres) = parts
+                  if ttype not in ("tvSeries", "tvMiniSeries"):
+                      continue
+                  found = ratings.get(tconst)
+                  if found is None or is_adult != "0":
+                      continue
+                  genre_list = [] if genres == "\\N" else genres.split(",")
+                  if "Adult" in genre_list:
+                      continue
+                  idx = [str(GENRE_INDEX[g]) for g in genre_list if g in GENRE_INDEX]
+                  rows.append((
+                      int(tconst[2:]),
+                      primary.replace("\t", " "),
+                      "" if original in ("\\N", primary) else original.replace("\t", " "),
+                      "1" if ttype == "tvMiniSeries" else "0",
+                      "0",
+                      "" if start == "\\N" else start,
+                      "" if end == "\\N" else end,
+                      "" if runtime == "\\N" else runtime,
+                      ",".join(idx),
+                      found[0],
+                      found[1],
+                  ))
+              rows.sort(key=lambda x: (-x[10], -x[9], x[0]))
+              print("Serier i katalogen:", len(rows))
+              if not 40000 < len(rows) < 200000:
+                  sys.exit("Orimligt antal serier (%d) - avbryter, gammal data behålls."
+                           % len(rows))
+              try:
+                  datetime.date.fromisoformat(run_date)
+              except ValueError:
+                  run_date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+              with open("catalog.txt.tmp", "w", encoding="utf-8") as f:
+                  f.write("#" + run_date + "\n")
+                  for row in rows:
+                      f.write("\t".join(str(x) for x in row) + "\n")
+              os.replace("catalog.txt.tmp", "catalog.txt")
+              print("catalog.txt skriven, IMDb-data från", run_date)
+
+
+          for attempt in range(1, 4):
+              try:
+                  build()
+                  break
+              except Exception as err:
+                  print("Försök %d misslyckades: %s" % (attempt, err))
+                  if attempt == 3:
+                      raise
+                  time.sleep(30)
+          PY
+
+      - name: Spara om datan har ändrats
+        run: |
+          if [ -z "$(git status --porcelain -- catalog.txt)" ]; then
+            echo "Ingen ändring sedan förra körningen."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.txt
+          git commit -m "Uppdatera IMDb-data"
+          git push
+    
