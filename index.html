@@ -62,50 +62,84 @@
       button { cursor: pointer; }
       .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
 
-      header.hero { padding: 28px 0 8px; }
+      header.hero { padding: 22px 0 2px; }
       .kicker {
-        display: inline-block; background: var(--accent); color: var(--on-accent);
-        font-family: Archivo, system-ui, sans-serif; font-weight: 800; font-size: 12px;
-        letter-spacing: 0.08em; text-transform: uppercase;
-        padding: 5px 10px; border-radius: 6px;
+        display: block; color: var(--dim);
+        font-family: Archivo, system-ui, sans-serif; font-weight: 800; font-size: 13px;
+        letter-spacing: 0.07em; text-transform: uppercase;
       }
       h1 {
         font-family: Archivo, system-ui, sans-serif; font-weight: 900;
-        font-size: clamp(34px, 7vw, 58px); line-height: 1.02; margin: 14px 0 8px;
-        letter-spacing: -0.01em;
+        font-size: clamp(36px, 9vw, 56px); line-height: 1.05; margin: 6px 0 8px;
+        letter-spacing: -0.01em; white-space: nowrap;
       }
-      .hero p.lead { margin: 0; color: var(--dim); font-size: 16px; line-height: 1.5; max-width: 640px; }
-      .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; color: var(--dim); font-size: 14px; }
-      .hero-meta strong { color: var(--text); }
+      .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--dim); font-size: 15px; }
+      .hero-meta strong { color: inherit; font-weight: 600; }
 
       .tabs {
-        display: flex; gap: 8px; margin: 22px 0 14px; flex-wrap: wrap;
+        display: flex; gap: 4px; margin: 20px 0 14px; padding: 4px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
       }
       .tab {
-        min-height: 44px; padding: 10px 18px; border-radius: 999px;
-        border: 1px solid var(--border); background: var(--surface);
-        font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 8px;
+        flex: 1 1 0; min-width: 0; min-height: 52px; padding: 10px 16px; border-radius: 999px;
+        border: 1px solid transparent; background: transparent; color: var(--dim);
+        font-weight: 700; font-size: 16px; line-height: 1.25;
+        display: flex; align-items: center; justify-content: center; text-align: center;
       }
-      .tab[aria-selected="true"] { background: var(--chip-on-bg); color: var(--chip-on-text); border-color: var(--chip-on-bg); }
-      .tab .count {
-        font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-        background: var(--surface-2); color: var(--dim);
+      .tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+      .tab .count { font-weight: 600; }
+      @media (max-width: 640px) {
+        .tab { min-height: 60px; padding: 8px 6px; font-size: 13px; }
+        .tab .count { display: block; }
       }
-      .tab[aria-selected="true"] .count { background: var(--accent); color: var(--on-accent); }
+      @media (max-width: 380px) {
+        .tab .count { display: inline; }
+      }
 
-      .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: stretch; }
-      .search { position: relative; flex: 1 1 240px; }
+      .toolbar { display: flex; flex-direction: column; gap: 10px; }
+      .toolbar-row { display: flex; gap: 10px; align-items: stretch; }
+      .search { position: relative; flex: 1 1 auto; min-width: 0; }
       .search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--dim); pointer-events: none; }
       .search input {
-        width: 100%; min-height: 48px; border-radius: 999px; border: 1px solid var(--border);
+        width: 100%; min-width: 0; min-height: 48px; border-radius: 999px; border: 1px solid var(--border);
         background: var(--surface); padding: 12px 16px 12px 42px; font-size: 16px; outline: none;
       }
       .search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.35); }
+      .search input::placeholder { font-size: 15px; }
       .toolbar select, .toolbar .tool-btn {
         min-height: 48px; border-radius: 999px; border: 1px solid var(--border);
         background: var(--surface); padding: 10px 16px; font-weight: 600; font-size: 15px;
       }
-      .toolbar .tool-btn { display: inline-flex; align-items: center; gap: 8px; }
+      .toolbar select { flex: 0 1 190px; min-width: 0; }
+      .toolbar .tool-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        white-space: nowrap;
+      }
+      .toolbar .tool-btn svg { flex: none; }
+      .min-list-btn { min-width: 148px; }
+      .min-list-btn[aria-pressed="true"] {
+        background: var(--chip-on-bg); color: var(--chip-on-text); border-color: var(--chip-on-bg);
+        font-weight: 800;
+      }
+      #filters-toggle { min-width: 126px; }
+      #random-btn {
+        min-width: 190px; background: var(--accent); color: var(--on-accent);
+        border-color: var(--accent); font-weight: 800;
+      }
+      .random-note { margin: 10px 2px 0; color: var(--dim); font-size: 13.5px; }
+      @media (max-width: 640px) {
+        .toolbar-row { gap: 8px; }
+        .toolbar select { flex: 0 0 128px; padding: 10px 9px; font-size: 13.5px; }
+        .toolbar .tool-btn { padding: 10px 8px; font-size: 14px; gap: 6px; }
+        .min-list-btn { flex: 1 1 0; min-width: 0; }
+        #filters-toggle { flex: 0.8 1 0; min-width: 0; }
+        #random-btn { flex: 1.55 1 0; min-width: 0; }
+      }
+      @media (max-width: 380px) {
+        .toolbar select { flex-basis: 124px; padding: 10px 9px; font-size: 13px; }
+        .toolbar .tool-btn { padding: 10px 7px; font-size: 13px; gap: 5px; }
+        .toolbar .tool-btn svg { width: 15px; height: 15px; }
+      }
       .toolbar .tool-btn[aria-expanded="true"] {
         background: var(--accent); color: var(--on-accent);
         border-color: var(--accent); font-weight: 800;
@@ -149,8 +183,7 @@
         border: 1px solid var(--border); background: var(--bg); font-weight: 700;
       }
 
-      .result-line { margin: 20px 2px 12px; color: var(--dim); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
-      .result-line strong { color: var(--text); font-size: 15px; }
+      .result-line { margin: 16px 2px 12px; color: var(--dim); font-size: 15px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
 
       .grid {
         display: grid; gap: 16px;
@@ -158,8 +191,8 @@
       }
       @media (max-width: 640px) {
         .grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .card { border-radius: 12px; }
-        .card-body { padding: 8px 9px 10px; gap: 3px; }
+        .poster { border-radius: 14px; }
+        .card-body { padding: 8px 1px 2px; gap: 3px; }
         .card-title { font-size: 13px; }
         .card-meta { font-size: 11px; line-height: 1.4; }
         .card-votes { font-size: 11px; }
@@ -167,17 +200,17 @@
         .fav-btn svg { width: 17px; height: 17px; }
         .share-btn { top: 42px; }
         .share-btn svg { width: 16px; height: 16px; }
-        .rating-badge { left: 5px; bottom: 5px; padding: 3px 6px; font-size: 12px; }
-        .reddit-badge { left: 5px; top: 5px; padding: 3px 6px; font-size: 10px; }
+        .rating-badge { left: 5px; top: 5px; padding: 3px 6px; font-size: 12px; }
+        .reddit-badge { left: 5px; top: 34px; padding: 3px 6px; font-size: 10px; }
         .poster .tile { padding: 9px; }
         .poster .tile .tile-title { font-size: 14px; }
       }
       .card {
-        background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-        overflow: hidden; display: flex; flex-direction: column; text-align: left; padding: 0;
+        background: transparent; border: none;
+        display: flex; flex-direction: column; text-align: left; padding: 0;
         width: 100%;
       }
-      .poster { position: relative; aspect-ratio: 2 / 3; background: var(--surface-2); overflow: hidden; flex: none; }
+      .poster { position: relative; aspect-ratio: 2 / 3; background: var(--surface-2); overflow: hidden; flex: none; border-radius: 16px; }
       .poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
       .poster img.remote-poster, .sheet-poster img.remote-poster {
         position: absolute; inset: 0; opacity: 0;
@@ -197,13 +230,14 @@
       }
       .poster .tile .tile-year { font-size: 13px; opacity: 0.85; margin-top: 6px; font-weight: 600; }
       .rating-badge {
-        position: absolute; left: 8px; bottom: 8px; z-index: 2;
-        background: rgba(10, 10, 14, 0.82); color: #fff; border-radius: 8px;
-        padding: 4px 8px; font-weight: 800; font-size: 14px; display: inline-flex; gap: 4px; align-items: center;
-      }
-      .rating-badge .star { color: var(--accent); }
-      .reddit-badge {
         position: absolute; left: 8px; top: 8px; z-index: 2;
+        background: var(--accent); color: var(--on-accent); border-radius: 8px;
+        padding: 4px 8px; font-weight: 800; font-size: 14px; display: inline-flex; gap: 4px; align-items: center;
+        font-family: Archivo, system-ui, sans-serif;
+      }
+      .rating-badge .star { color: var(--on-accent); }
+      .reddit-badge {
+        position: absolute; left: 8px; top: 44px; z-index: 2;
         background: var(--reddit); color: #fff; border-radius: 8px;
         padding: 4px 8px; font-weight: 800; font-size: 12px;
       }
@@ -224,7 +258,7 @@
         display: flex; align-items: center; justify-content: center; padding: 0;
       }
       .share-btn svg { width: 19px; height: 19px; }
-      .card-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+      .card-body { padding: 10px 2px 2px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
       .card-title {
         font-weight: 700; font-size: 15px; line-height: 1.3;
         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -516,27 +550,18 @@
     <div class="wrap">
       <header class="hero">
         <span class="kicker">IMDb-betyg över 7,0</span>
-        <h1><span id="hero-count">70 788</span> serier<br />värda din tid</h1>
-        <p class="lead">
-          Alla TV-serier och miniserier på IMDb med betyg över 7,0 – plus en egen
-          kategori med underskattade pärlor som Reddit återkommer till.
-          Spara favoriter med hjärtat; de sparas i din egen webbläsare.
-        </p>
+        <h1><span id="hero-count">70 788</span> serier</h1>
         <div class="hero-meta">
           <span>IMDb-data uppdaterad <strong id="data-date">18 december 2026</strong></span>
-          <span><strong id="hero-reddit-count">52</strong> underskattade på Reddit</span>
         </div>
       </header>
 
       <nav class="tabs" role="tablist" aria-label="Kategori">
         <button class="tab" role="tab" id="tab-all" aria-selected="true" data-category="all">
-          Alla serier <span class="count" id="count-all"></span>
+          <span class="tab-label">Alla serier</span>
         </button>
         <button class="tab" role="tab" id="tab-reddit" aria-selected="false" data-category="reddit">
-          Underskattade på Reddit <span class="count" id="count-reddit"></span>
-        </button>
-        <button class="tab" role="tab" id="tab-favorites" aria-selected="false" data-category="favorites">
-          Min lista <span class="count" id="count-favorites">0</span>
+          <span class="tab-label">Underskattade på Reddit <span class="count">(<span id="count-reddit"></span>)</span></span>
         </button>
       </nav>
 
@@ -566,27 +591,35 @@
       </section>
 
       <div class="toolbar">
-        <label class="search">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <span class="sr-only">Sök serie</span>
-          <input id="search" type="search" placeholder="Sök serie…" autocomplete="off" />
-        </label>
-        <select id="sort" aria-label="Sortering">
-          <option value="votes">Flest röster</option>
-          <option value="rating">Högst betyg</option>
-          <option value="mentions">Reddit-omnämnanden</option>
-          <option value="newest">Nyast först</option>
-          <option value="oldest">Äldst först</option>
-          <option value="title">Titel A–Ö</option>
-        </select>
-        <button class="tool-btn" id="filters-toggle" aria-expanded="false" aria-controls="filters">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
-          Filter <span class="filter-count" id="filter-count" hidden></span>
-        </button>
-        <button class="tool-btn" id="random-btn" title="Slumpa en serie ur det filtrerade urvalet">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-          Slumpa
-        </button>
+        <div class="toolbar-row">
+          <label class="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="sr-only">Sök serie</span>
+            <input id="search" type="search" placeholder="Sök bland alla serier…" autocomplete="off" />
+          </label>
+          <select id="sort" aria-label="Sortering">
+            <option value="votes">Flest röster</option>
+            <option value="rating">Högst betyg</option>
+            <option value="mentions">Reddit-omnämnanden</option>
+            <option value="newest">Nyast först</option>
+            <option value="oldest">Äldst först</option>
+            <option value="title">Titel A–Ö</option>
+          </select>
+        </div>
+        <div class="toolbar-row">
+          <button class="tool-btn min-list-btn" id="tab-favorites" aria-pressed="false" data-category="favorites">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            Min lista
+          </button>
+          <button class="tool-btn" id="filters-toggle" aria-expanded="false" aria-controls="filters">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+            Filter <span class="filter-count" id="filter-count" hidden></span>
+          </button>
+          <button class="tool-btn" id="random-btn" title="Slumpa en serie ur det filtrerade urvalet">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4.5"/><circle cx="8.4" cy="8.4" r="1.35" fill="currentColor" stroke="none"/><circle cx="15.6" cy="8.4" r="1.35" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.35" fill="currentColor" stroke="none"/><circle cx="8.4" cy="15.6" r="1.35" fill="currentColor" stroke="none"/><circle cx="15.6" cy="15.6" r="1.35" fill="currentColor" stroke="none"/></svg>
+            Slumpa en serie
+          </button>
+        </div>
       </div>
 
       <section class="filters" id="filters" aria-label="Filter">
@@ -620,6 +653,8 @@
         </div>
         <button class="clear-btn" id="clear-filters">Rensa alla filter</button>
       </section>
+
+      <p class="random-note">Slumpningen följer dina aktiva filter.</p>
 
       <p class="result-line" id="result-line" aria-live="polite"></p>
       <main id="results"></main>
@@ -71704,7 +71739,11 @@ jobs:
       } catch (e) { /* private mode etc: favorites just won't persist */ }
       function saveFavorites() {
         try { window.localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favorites))); } catch (e) {}
-        document.getElementById("count-favorites").textContent = favorites.size;
+        var minListBtn = document.getElementById("tab-favorites");
+        if (minListBtn) {
+          minListBtn.setAttribute("aria-label",
+            "Min lista, " + favorites.size + (favorites.size === 1 ? " sparad serie" : " sparade serier"));
+        }
       }
 
       // ---- State ----
@@ -72199,15 +72238,12 @@ jobs:
         applyFilters();
         var total = filtered.length;
         var visible = filtered.slice(0, state.shown);
-        var label =
-          state.category === "reddit" ? "Underskattade på Reddit" :
-          state.category === "favorites" ? "Min lista" : "Alla serier";
         updateRandomSummary();
         updateFilterButton();
         var redditInfo = document.getElementById("reddit-info");
         if (redditInfo) redditInfo.hidden = state.category !== "reddit";
         resultLine.innerHTML =
-          "<strong>" + label + "</strong><span>" +
+          "<span>" +
           (total === 0 ? "Inga träffar" :
             "Visar " + numberFormat.format(visible.length) + " av " + numberFormat.format(total) +
             (total === 1 ? " serie" : " serier")) +
@@ -72696,12 +72732,20 @@ jobs:
       });
 
       // ---- Tabs ----
-      var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+      var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-category]"));
       function setCategory(cat) {
         state.category = cat;
         tabs.forEach(function (t) {
-          t.setAttribute("aria-selected", t.getAttribute("data-category") === cat ? "true" : "false");
+          var selected = t.getAttribute("data-category") === cat;
+          if (t.getAttribute("role") === "tab") t.setAttribute("aria-selected", selected ? "true" : "false");
+          if (t.hasAttribute("aria-pressed")) t.setAttribute("aria-pressed", selected ? "true" : "false");
         });
+        var searchInput = document.getElementById("search");
+        if (searchInput) {
+          searchInput.placeholder =
+            cat === "reddit" ? "Sök bland underskattade…" :
+            cat === "favorites" ? "Sök i Min lista…" : "Sök bland alla serier…";
+        }
         if (cat === "reddit" && state.sort === "votes") {
           state.sort = "mentions";
           document.getElementById("sort").value = "mentions";
@@ -72876,12 +72920,15 @@ jobs:
         genreWeight = next.genreWeight;
         catalogDate = next.date;
         document.getElementById("hero-count").textContent = numberFormat.format(series.length);
-        document.getElementById("count-all").textContent = compactFormat.format(series.length);
         document.getElementById("data-date").textContent = swedishDate(catalogDate);
         document.getElementById("footer-date").textContent = swedishDate(catalogDate);
         var favPresent = 0;
         favorites.forEach(function (id) { if (byId[id]) favPresent++; });
-        document.getElementById("count-favorites").textContent = favPresent;
+        var minListBtn2 = document.getElementById("tab-favorites");
+        if (minListBtn2) {
+          minListBtn2.setAttribute("aria-label",
+            "Min lista, " + favPresent + (favPresent === 1 ? " sparad serie" : " sparade serier"));
+        }
         renderGenreChips();
         renderDecadeOptions();
         render();
@@ -73229,9 +73276,7 @@ jobs:
       });
 
       // ---- Init ----
-      document.getElementById("count-all").textContent = compactFormat.format(series.length);
       document.getElementById("count-reddit").textContent = Object.keys(REDDIT).length;
-      document.getElementById("hero-reddit-count").textContent = Object.keys(REDDIT).length;
       document.getElementById("reddit-updated").textContent = swedishDate(REDDIT_UPDATED);
       document.getElementById("footer-reddit-date").textContent = swedishDate(REDDIT_UPDATED);
       saveFavorites();
