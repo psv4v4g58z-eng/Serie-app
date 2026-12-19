@@ -72733,8 +72733,15 @@ jobs:
 
       // ---- Tabs ----
       var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-category]"));
+      // Each category keeps its own sorting, so Reddit's
+      // "Reddit-omnämnanden" never follows you back to Alla serier
+      // (which defaults to "Flest röster").
+      var sortByCategory = { all: "votes", reddit: "mentions", favorites: "votes" };
       function setCategory(cat) {
+        sortByCategory[state.category] = state.sort;
         state.category = cat;
+        state.sort = sortByCategory[cat] || "votes";
+        document.getElementById("sort").value = state.sort;
         tabs.forEach(function (t) {
           var selected = t.getAttribute("data-category") === cat;
           if (t.getAttribute("role") === "tab") t.setAttribute("aria-selected", selected ? "true" : "false");
@@ -72745,10 +72752,6 @@ jobs:
           searchInput.placeholder =
             cat === "reddit" ? "Sök bland underskattade…" :
             cat === "favorites" ? "Sök i Min lista…" : "Sök bland alla serier…";
-        }
-        if (cat === "reddit" && state.sort === "votes") {
-          state.sort = "mentions";
-          document.getElementById("sort").value = "mentions";
         }
         refresh();
       }
