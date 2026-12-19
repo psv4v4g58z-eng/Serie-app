@@ -73,8 +73,15 @@
         font-size: clamp(36px, 9vw, 56px); line-height: 1.05; margin: 6px 0 8px;
         letter-spacing: -0.01em; white-space: nowrap;
       }
-      .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: var(--dim); font-size: 15px; }
+      .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; color: var(--dim); font-size: 15px; }
       .hero-meta strong { color: inherit; font-weight: 600; }
+      .refresh-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 38px; padding: 6px 14px; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--surface);
+        color: var(--dim); font-size: 13.5px; font-weight: 600;
+      }
+      .refresh-btn:active { color: var(--text); border-color: var(--dim); }
 
       .tabs {
         display: flex; gap: 4px; margin: 20px 0 14px; padding: 4px;
@@ -553,6 +560,10 @@
         <h1><span id="hero-count">70 788</span> serier</h1>
         <div class="hero-meta">
           <span>IMDb-data uppdaterad <strong id="data-date">18 december 2026</strong></span>
+          <button type="button" class="refresh-btn" id="refresh-btn" title="Ladda om sidan och hämta senaste versionen">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            Uppdatera
+          </button>
         </div>
       </header>
 
@@ -572,12 +583,6 @@
           serie visar i hur många av de kontrollerade trådarna den
           rekommenderades. Alla har IMDb-betyg över 7,0 – de har bara
           fått färre tittare än de förtjänar.
-        </p>
-        <p>
-          <strong>Reddit-listan senast uppdaterad <span id="reddit-updated">19 december 2026</span>.</strong>
-          I den här HTML-versionen uppdateras listan när en ny index.html
-          laddas upp – Reddit blockerar automatisk läsning utan
-          inloggning, så den kan inte kollas dagligen härifrån.
         </p>
       </section>
 
@@ -73280,7 +73285,6 @@ jobs:
 
       // ---- Init ----
       document.getElementById("count-reddit").textContent = Object.keys(REDDIT).length;
-      document.getElementById("reddit-updated").textContent = swedishDate(REDDIT_UPDATED);
       document.getElementById("footer-reddit-date").textContent = swedishDate(REDDIT_UPDATED);
       saveFavorites();
       renderGenreChips();
@@ -73306,6 +73310,34 @@ jobs:
         var next = seriesFromUrl();
         if (next) openDetail(next);
       });
+      // "Uppdatera" reloads past the home-screen bookmark's cache: the
+      // same address plus a fresh timestamp, so the phone fetches the
+      // newest index.html instead of the copy it kept. Favorites live in
+      // localStorage on this origin and survive the reload untouched.
+      function searchWithoutTimestamp() {
+        return window.location.search
+          .replace(/([?&])uppdaterad=[^&]*&?/, "$1")
+          .replace(/[?&]$/, "");
+      }
+      var refreshBtn = document.getElementById("refresh-btn");
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", function () {
+          var search = searchWithoutTimestamp();
+          window.location.replace(
+            window.location.pathname + search +
+            (search ? "&" : "?") + "uppdaterad=" + Date.now() +
+            window.location.hash
+          );
+        });
+      }
+      // Drop the timestamp again once loaded, so the address stays clean
+      // (and a bookmark re-added from here carries no stale parameter).
+      if (window.location.search.indexOf("uppdaterad=") !== -1) {
+        try {
+          window.history.replaceState(null, "",
+            window.location.pathname + searchWithoutTimestamp() + window.location.hash);
+        } catch (e) {}
+      }
     </script>
   </body>
 </html>
